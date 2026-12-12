@@ -8,6 +8,7 @@
   - [智能体平台](#智能体平台)
   - [大语言模型LLMs](#大语言模型llms)
   - [AI拓展工具](#ai拓展工具)
+  - [AI Router](#ai-router)
   - [MCP](#mcp)
   - [Skills](#skills)
   - [AI社区](#ai社区)
@@ -110,6 +111,8 @@
 ## Agent
 [OpenClaw](https://openclaw.ai) 通过自然语言控制电脑，完成自动化操作
 
+[ScienceClaw](https://github.com/AgentTeam-TaichuAI/ScienceClaw) 个人科研助手，1,900+ 内置科研工具，多格式内容生成
+
 [Hermes Agent](https://github.com/nousresearch/hermes-agent) 由Nous Research开发的开源自主AI代理，其核心设计理念是一个与你共同成长的Agent
 
 [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) 专注于代理协调的非常底层的工具
@@ -177,6 +180,13 @@
 [DeepTutor](https://github.com/HKUDS/DeepTutor) 智能体原生的个性化辅导
 
 [Cofounder](https://github.com/nraiden/cofounder) 全栈AI应用构建器，辅助开发者自动生成完整的应用程序
+
+[OpenHarness](https://github.com/HKUDS/OpenHarness) 港大实验室出品的轻量级 Agent Harness
+
+[AutoSwarm](https://github.com/HKUDS/AutoSwarm) 按需组织本地多个 agent 产品协作，负责分工、沟通与结果整合。
+
+[Awesome llm apps](https://github.com/Shubhamsaboo/awesome-llm-apps) 100+ AI Agents, Agent Skills and RAG Apps - Free and Open Source.
+
 
 
 ## 智能体平台
@@ -257,8 +267,6 @@
 
 
 ## AI拓展工具
-[OpenRouter](https://openrouter.ai/) 提供多个大模型的API接口
-
 [LangChain](https://github.com/langchain-ai/langchain) 构建智能体和大型语言模型驱动应用的框架
 
 [BrowserUse](https://github.com/browser-use/browser-use) 能让AI自动操作浏览器的开源工具
@@ -317,19 +325,35 @@
 
 [Zilliz Cloud](https://cloud.zilliz.com.cn) Milvus向量云数据库
 
-[WorldRouter](https://worldclaw.ai/#world-router) 特朗普家族加密项目 WLFI 与 WorldClaw 合作推出，用户可通过单一账户访问300多个 AI 模型
-
-[9Router](https://github.com/decolua/9router) 免费和低价的AI路由
-
-[API易](https://api.apiyi.com)  企业级专业稳定的API中转站
+[Nevermined](https://nevermined.ai) 去中心化AI经济生态的基础设施建设者
 
 [硅基流动](https://siliconflow.cn) 国内领先的AI模型即服务（MaaS）平台
 
-[Obsidian](https://obsidian.md) Obsidian 是一款基于 Markdown 文件的个人知识库与笔记管理工具，主要用于知识整理、笔记记录和构建个人知识体系。
+[Obsidian](https://obsidian.md) 基于 Markdown 文件的个人知识库与笔记管理工具
 
 [CC Switch](https://www.ccswitch.io) 统一管理你的 AI 编程工具工作流
 
 [Replicate](https://replicate.com) AI模型托管 + API部署平台, 容器化生产级
+
+[AI SDK](https://ai-sdk.dev) Vercel AI Gateway, 用于构建框架和智能体的通用AI层
+
+
+## AI Router
+[OpenRouter](https://openrouter.ai/) 提供多个大模型的API接口
+
+[WorldRouter](https://worldclaw.ai/#world-router) 特朗普家族加密项目 WLFI 与 WorldClaw 合作推出，用户可通过单一账户访问300多个 AI 模型
+
+[9Router](https://github.com/decolua/9router) 免费和低价的AI路由
+
+[API易](https://api.apiyi.com) 企业级专业稳定的API中转站
+
+[EasyRouter](https://easyrouter.io) 轻量化 AI Token 中转枢纽，让开发者一键调用全球主流大模型。
+
+[TogetherAI](https://www.together.ai) Run, train, and serve open-source AI models on Together AI.
+
+[B.AI](https://b.ai) 基于区块链构建的大模型API聚合平台
+
+[OmniRoute](https://github.com/diegosouzapw/OmniRoute) 免费开源AI网关
 
 
 ## MCP
@@ -351,6 +375,8 @@
 
 [ClawHub](https://clawhub.ai) OpenClaw 的公共 Skills 注册中心
 
+[DeepAgent skills](https://github.com/EgoAlpha/awesome-DeepAgent-skills)   Awesome Agent Skills, tools, and resources 
+
 [Skillsmp](https://skillsmp.com) Skills Marketplace
 
 [skill0](https://skill0.io) 国内特赞团队（atypica.ai）推出的 Skills 市场，目前收录了 423 个 skills
@@ -358,6 +384,10 @@
 [女娲.skill](https://github.com/alchaincyf/nuwa-skill) 女娲帮你蒸馏任何人的思维方式，让乔布斯、马斯克、芒格、费曼都给你打工
 
 [dot-skill](https://github.com/titanwings/colleague-skill) 不止同事，任何人都能蒸馏成 Skill
+
+[Nuxt skills](https://github.com/onmax/nuxt-skills) Vue, Nuxt, and NuxtHub skills for AI coding assistants.
+
+[Book to skill](https://github.com/virgiliojr94/book-to-skill) 将任意技术书籍、文档文件夹或资料集合，转换为统一的 Agent Skill
 
 
 ## AI社区
@@ -549,6 +579,8 @@
 
 [Open CLI](https://github.com/jackwener/opencli) 将任何网站、本地 CLI 或 Electron 应用变成命令行工具
 
+[Deep Code](https://github.com/lessweb/deepcode-cli) 专为deepseek-v4模型优化的终端AI编码助手
+
 
 ## 前端开发
 [v0](https://v0.app) vercel团队开发的前端用户界面生成工具
@@ -580,6 +612,8 @@
 [Same.dev](https://same.new/)  复刻网站的UI，还具体分析它的dom结构、组件、交互逻辑，直到上线部署。
 
 [screenshot-to-code](https://github.com/abi/screenshot-to-code) 截图生成前端代码
+
+[Website Cloner](https://github.com/JCodesMore/ai-website-cloner-template)  一条命令克隆整个网站
 
 
 ## 虚拟角色
@@ -820,7 +854,7 @@
 
 
 ## AI专用语言
-[Mojo](https://docs.modular.com/mojo/get-started.html)
+[Mojo](https://mojolang.org/)
 
 
 ## 机器学习资料 
@@ -831,3 +865,6 @@
 [深度学习500问](https://github.com/scutan90/DeepLearning-500-questions)
 
 [资料汇总](https://www.bilibili.com/read/cv15624770/)
+
+[从零开始构建智能体](https://github.com/datawhalechina/hello-agents)
+

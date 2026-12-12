@@ -1,5 +1,34 @@
 # <center> LangGraph  </center>
 
+<!-- TOC -->
+
+- [<center> LangGraph  </center>](#center-langgraph--center)
+  - [下载与资源](#下载与资源)
+  - [简介](#简介)
+  - [安装](#安装)
+  - [Graph基类](#graph基类)
+  - [StateGraph](#stategraph)
+  - [Nodes](#nodes)
+  - [Edges](#edges)
+  - [State](#state)
+  - [一个完整案例](#一个完整案例)
+  - [单代理架构应用](#单代理架构应用)
+  - [Tool Calling Agent](#tool-calling-agent)
+  - [案例：联网查找的代理](#案例联网查找的代理)
+  - [ReAct](#react)
+  - [ReAct案例](#react案例)
+  - [流式数据](#流式数据)
+  - [短期记忆](#短期记忆)
+  - [长期记忆](#长期记忆)
+  - [MongoDBStore](#mongodbstore)
+  - [人机协作](#人机协作)
+  - [多代理系统](#多代理系统)
+  - [Supervisor](#supervisor)
+  - [token计算](#token计算)
+  - [swarm](#swarm)
+  - [`create_react_agent`的新版本](#create_react_agent的新版本)
+
+<!-- /TOC -->
 
 ## 下载与资源
 [官网 |](https://www.langchain.com/langgraph)
@@ -35,7 +64,7 @@ pip install langgraph -i https://pypi.tuna.tsinghua.edu.cn/simple （清华镜�
 pip install langchain-openai python-dotenv -i https://pypi.tuna.tsinghua.edu.cn/simple  
 
 pip install langchain -i https://pypi.tuna.tsinghua.edu.cn/simple //1.2.15
-pip install -U langchain langgraph 
+# pip install -U langchain langgraph 升级
 ```
 
 ## Graph基类
@@ -550,7 +579,7 @@ print(569, finan_response)
 
 
 
-## 事件流
+## 流式数据
 在实际应用中，流式输出尤其适用于需要快速反馈的业务场景，如聊天机器人，因为大语言模型可能需要几秒钟才能生成对查询的完整响应，这远远慢于应用程序对最终用户的响应速度约为 200-300 毫秒的阈值，如果是涉及多个大模型调用的复杂应用程序，这种延时会变得更加明显。让应用程序感觉响应更快的关键策略是显示中间进度；即，通过 `token` 流式传输大模型`Token`的输出，以此来显著提升用户体验。而在开发阶段，利用流式输出功能可以准确追踪到事件的具体执行阶段，并捕获相关数据，从而接入不同逻辑的数据处理和决策流程。是我们在应用开发中必须理解和掌握的技术点。
 
 流式输出功能在`LangGraph` 框架中的实现方式比较简单，因为`LangGraph`底层是基于 `LangChain` 构建的，所有就直接把`LangChain`中的回调系统拿过来使用了。在`LangChain`中的流式输出是：以块的形式传输最终输出，即一旦监测到有可用的块，就直接生成它。最常见和最关键的流数据是大模型本身生成的输出。 大模型通常需要时间才能生成完整的响应，通过实时流式传输输出，用户可以在生成时看到部分结果，这可以提供即时反馈并有助于减少用户的等待时间。
@@ -579,9 +608,18 @@ asyncio.run(main())
 
 ![memory.jpg](https://img.ilark.io/img/202601/1775614745853-u4999.jpg)
 
+长短期记忆就是构建大模型的上下文，以补充其额外的信息，如下所示：
+```js
+messages=[
+    {"role": "user", "content": "你好，我叫张三"},
+    {"role": "assistant", "content": "你好，张三，很高兴认识你。"},
+    {"role": "user", "content": "你知道我叫什么吗？"}
+  ]
+```
+
 大模型本身是不具备记忆能力的。AI 应用需要记忆（memory）来在多次交互中共享上下文。在 LangGraph 中，您可以添加两种类型的记忆：
-- 将短期记忆作为代理状态的一部分添加，以支持多轮对话。
-- 添加长期记忆，用于跨会话存储特定于用户或应用程序级别的数据。
+- 将短期记忆作为代理状态的一部分添加，以支持多轮对话。可以理解为一个线程内(thread_id)有效。
+- 添加长期记忆，用于跨会话存储特定于用户或应用程序级别的数据。可以理解为支持跨线程，全局内有效。
 
 `Memory`会将其所实现的记忆功能分为短期记忆和长期记忆两大类，以适应不同的应用需求。对短期记忆的普遍理解是指那些存储在缓存、内存或程序运行过程中的状态信息。这类信息通常作为整个大模型或`Agent`的短期记忆，在构建过程中通过数据接口进行临时存储，并在任务完成后直接被清除，就像`LangGraph`的`State`状态机制一样。相对地，**长期记忆通常涉及将重要数据通过特定方式持久化保存在某种存储容器中，任何程序都可以在这里提取到内容，且不受时间的影响**，一般这种常规的实现方法是数据库的本地存储。
 
@@ -594,6 +632,12 @@ asyncio.run(main())
 不同类型的`checkpointer`以不同的形式去管理`State`状态中记录的中间状态信息。但这还不够。为了将一系列产生的消息归属到正确的类别中，就像上面的`会话1`包含一系列的问答，而`会话2`包含另一批系列的回答，`LangGraph`框架引入`Thread`（线程）概念来充当`会话`的角色。每个线程代表一个独特的交互或对话流。而`thread_id`是与特定执行线程关联的唯一标识符。
 
 `checkpointer`是`memory`的一种特定实现，它在执行期间保存图在各个点的状态，使系统能够在中断时从该点恢复。这与 `LangGraph` 中状态的一般概念不同，后者表示应用程序在任何给定时刻的当前快照。虽然状态是动态的并且随着图形的执行而变化，但`checkpointer`提供了一种存储和检索历史状态的方法，从而促进更复杂的工作流程和人机交互。
+
+Checkpointer 的工作原理：
+    每次 Agent 执行完一步，自动保存当前状态（消息历史、文件系统状态，以及启用 Todo 后的任务清单等）
+    下次调用时，如果 thread_id 相同，自动恢复上次的状态
+    开发用 MemorySaver（内存，重启丢失），生产用 PostgresSaver（数据库，持久化）
+关键限制：Checkpointer 只在同一个 thread_id 内有效。不同的对话（不同 thread_id）之间，状态完全隔离。
 
 短期记忆（线程级持久化）使代理能够跟踪多轮对话。
 ```py
@@ -653,11 +697,83 @@ for chunk in graph_with_memory.stream({"messages": ["请问我叫什么？"]}, c
 ## 长期记忆
 仅使用`checkpointer`，我们无法做到跨线程共享信息。这激发了对`Store`的需求。`LangGraph`通过`BaseStore`接口提供内置文档存储。与通过线程 ID 保存状态的`checkpointer`不同，存储使用自定义命名空间来组织数据。常见用例包括存储用户配置文件、构建知识库以及管理所有线程的全局首选项。具体的实现形式是：`LangGraph` 将长期记忆作为 `JSON` 文档存储在`Store`中，每个`memory`都组织在自定义`namespace`（类似于文件夹）和不同的`key` （例如文件名）下。命名空间通常包含用户或组织 ID 或其他标签，以便更轻松地组织信息。这种结构可以实现存储器的分层组织。然后通过内容过滤器支持跨命名空间搜索。
 
-整体而言，`LangGraph` 中的长期记忆允许系统保留不同对话或会话中的信息。与线程范围的短期记忆不同，长期记忆保存在自定义“命名空间”中。
+整体而言，`LangGraph` 中的长期记忆允许系统保留不同对话中的信息。与线程范围的短期记忆不同，长期记忆保存在自定义“命名空间”中。
 
 具体的实现方法，是我们可以定义一个`InMemoryStore`来跨线程存储有关用户的信息。`InMemoryStore`会与`checkpointer`协同工作：由`checkpointer`将状态保存到线程，而`InMemoryStore`允许我们存储任意信息以供跨线程访问。
 
 ```py
+eg1:
+from langchain_openai import ChatOpenAI
+from typing import Annotated
+from typing_extensions import TypedDict
+from langgraph.graph import StateGraph, MessagesState, START, END
+from langchain_core.messages import AnyMessage, SystemMessage, HumanMessage, ToolMessage
+from langgraph.graph.message import add_messages
+from langchain_core.runnables import RunnableConfig
+from langgraph.store.base import BaseStore
+from langgraph.checkpoint.memory import InMemorySaver  
+from langgraph.store.memory import InMemoryStore
+import uuid
+
+llm = ChatOpenAI(model="deepseek-flash", api_key=deepseek_key, base_url=deepbaseURL)
+
+checkpointer = InMemorySaver()
+in_memory_store = InMemoryStore()
+
+# 定义状态模式
+class State(TypedDict):
+    messages: Annotated[list, add_messages]
+
+# 定义对话节点， 访问记忆并在模型调用中使用它们。
+def call_model(state: MessagesState, config: RunnableConfig, *, store: BaseStore):
+    # 获取用户id
+    user_id = config["configurable"]["user_id"]
+
+    # 定义命名空间
+    namespace = ("memories", user_id)
+
+    # 根据用户id检索记忆
+    memories = store.search(namespace)
+    info = "\n".join([d.value["data"] for d in memories])
+
+    # 存储记忆
+    last_message = state["messages"][-1]
+    store.put(namespace, str(uuid.uuid4()), {"data": last_message.content})
+
+    system_msg = f"Answer the user's question in context: {info}"
+
+    response = llm.invoke(
+        [{"type": "system", "content": system_msg}] + state["messages"]
+    )
+
+    # 存储记忆
+    store.put(namespace, str(uuid.uuid4()), {"data": response.content})
+    return {"messages": response}
+
+
+# 构建状态图
+builder = StateGraph(State)
+
+# 向图中添加节点
+builder.add_node("call_model", call_model)
+
+# 构建边
+builder.add_edge(START, "call_model")
+builder.add_edge("call_model", END)
+
+# 编译图
+graph = builder.compile(checkpointer=checkpointer, store=in_memory_store)
+
+config = {"configurable": {"thread_id": "name111"}, "user_id": "68"}
+
+for chunk in graph.stream({"messages": ["您好，我是刘明"]}, config, stream_mode="values"):
+    chunk["messages"][-1].pretty_print()
+
+for memory in in_memory_store.search(("memories", "68")):
+    print(333, memory.value)
+
+
+eg2:
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.store.memory import InMemoryStore
 
@@ -687,7 +803,59 @@ async for chunk in graph.astream({"messages": ["你好，介绍一个你自己"]
 
 `LangGraph` 框架中的`Memory`通过状态管理与检查点与 `thread_id` 进行绑定，从而隔离不同线程的记忆和状态，防止并发交互之间的干扰，保证每个线程独立运行。总体而言，`thread_id` 是 `LangGraph` 中组织和管理记忆的关键机制，可实现有效的状态跟踪和交互连续性。但是，**通过`thread_id`不能实现的是：跨线程的交互。**我们虽然可以通过`thread_id`去中断或者恢复某个对话，但是让不同线程间共享各自的消息，在`checkpointer`的实现机制下并不能做到，所以有了`LangGraph`的长期记忆的实现模块。
 
-有效的记忆管理可以增强代理维护上下文、从过去的经验中学习以及随着时间的推移做出更明智决策的能力。大多数`AI Agent`构建的应用程序都需要记忆来在多个交互中共享上下文。在 `LangGraph` 中，这种记忆就是通过`checkpointer` 和 `store` 来做持久性，从而添加到任何`StateGraph`中。最常见的用例之一是用它来跟踪对话历史记录，但是也有很大的优化空间，因为随着对话变得越来越长，历史记录会累积并占用越来越多的上下文窗口，导致对大模型的调用更加昂贵和耗时，并且可能会出错。为了防止这种情况发生，我们一般是需要借助一些优化手段去管理对话历史记录，同时更加适配生产环境的` PostgresSaver / AsyncPostgresSaver ）`高级检查点，我们也将随着知识点的进一步补充后，再结合实际的案例进行详细的讲解。
+有效的记忆管理可以增强代理维护上下文、从过去的经验中学习以及随着时间的推移做出更明智决策的能力。大多数`AI Agent`构建的应用程序都需要记忆来在多个交互中共享上下文。在 `LangGraph` 中，这种记忆就是通过`checkpointer` 和 `store` 来做持久性，从而添加到任何`StateGraph`中。最常见的用例之一是用它来跟踪对话历史记录，但是也有很大的优化空间，因为随着对话变得越来越长，历史记录会累积并占用越来越多的上下文窗口，导致对大模型的调用更加昂贵和耗时，并且可能会出错。为了防止这种情况发生，我们一般是需要借助一些优化手段去管理对话历史记录，同时更加适配生产环境的` PostgresSaver / AsyncPostgresSaver ）`高级检查点.
+
+
+## MongoDBStore
+[参考 |](https://www.mongodb.com/zh-cn/docs/atlas/ai-integrations/langgraph/)
+[mongodb-checkpoint |](https://pypi.org/project/langgraph-checkpoint-mongodb/)
+[mongodb-store](https://pypi.org/project/langgraph-store-mongodb/)
+
+可以采用MongoDB作为Agent长期记忆的存储空间。与LangGraph结合时，有两种写法.
+```py
+uv add langgraph-checkpoint-mongodb
+uv add langgraph-store-mongodb
+
+from langgraph.checkpoint.mongodb import MongoDBSaver
+from langgraph.store.mongodb import MongoDBStore
+from pymongo import MongoClient
+
+# 写法一：
+mongouri = f'mongodb://{username}:{password}@127.0.0.1:27017/news?authSource=admin'
+with (
+    MongoDBSaver.from_conn_string(mongouri, db_name="news", collection_name="checkpointer") as checkpointer,
+    MongoDBStore.from_conn_string(mongouri, db_name="news", collection_name="store", ) as store,  # 长期记忆数据存放的集合名
+):
+    # 编译图：挂接检查点 + 长期存储
+    app = builder.compile(checkpointer=checkpointer, store=store)
+
+    # config 中的 thread_id 是检查点的唯一标识（必填）
+    # 同一个 thread_id 会恢复之前的状态；不同 thread_id 相互隔离
+    # config = {"configurable": {"thread_id": "thread-001"}}
+    config = {"configurable": {"thread_id": "thread-001"}, "user_id": "68"}
+
+    # invoke: 一次性执行完整图
+    result = app.invoke({"messages": ["hello"], "count": 0}, config=config)
+
+# 写法二
+mongouri = f'mongodb://{username}:{password}@127.0.0.1:27017/graph?authSource=admin'
+mongo_client = MongoClient(mongouri)
+collection = mongo_client["graph"]["checkpoints"]   # 库名["graph"] + 集合名["checkpoints"]
+collection2 = mongo_client["graph"]["store"]  
+checkpointer = MongoDBSaver(collection)
+store = MongoDBStore(collection2)
+
+## 查询记忆
+for memory in store.search(("memories", "68")):  # namespace
+    print(333, memory.value)
+# 333 {'data': '您好，我是刘明'}
+# 333 {'data': '您好，刘明！很高兴认识您。请问有什么可以帮您？'}
+
+# 查看历史（检查点记录）
+for checkpoint in app.get_state_history(config):
+    print(563, checkpoint)
+# StateSnapshot(values={'messages': ['hello', '来自 node_a，第 0 次调用', '来自 node_b'], 'count': 1}, next=(), config={'configurable': {'thread_id': 'thread-001', 'checkpoint_ns': '', 'checkpoint_id': '1f1c7820-73a7-652d-8002-5b2891609753'}}, metadata={'source': 'loop', 'step': 2, 'parents': {}}, created_at='2026-10-14T03:47:50.614300+00:00', parent_config={'configurable': {'thread_id': 'thread-001', 'checkpoint_ns': '', 'checkpoint_id': '1f1c7820-739b-6022-8001-3bf17713d514'}}, tasks=(), interrupts=())
+```
 
 
 ## 人机协作
@@ -1085,10 +1253,8 @@ turn_2 = app.invoke(
 print(22, turn_2)
 ```
 
-## `create_react_agent`在新版本
-LangGraph 的新版本迭代中，langgraph.prebuilt.create_react_agent 已经被正式弃用（Deprecated）。
-
-官方为了将 Agent 的创建范式进行统一，并引入更强大的中间件（Middleware）生态，将这个功能彻底收拢到了 langchain.agents 模块中，并升级为了全新的 create_agent。
+## `create_react_agent`的新版本
+LangGraph 的新版本迭代中，langgraph.prebuilt.create_react_agent 已经被正式弃用（Deprecated）。官方为了将 Agent 的创建范式进行统一，并引入更强大的中间件（Middleware）生态，将这个功能彻底收拢到了 langchain.agents 模块中，并升级成了全新的 create_agent。
 
 升级提示：升级到新版本需要确保你的核心库版本更新（推荐更新 pip install -U langchain langgraph）
 
@@ -1150,7 +1316,4 @@ if __name__ == "__main__":
             for msg in node_output.get("messages", []):
                 msg.pretty_print()
 ```
-
-
-
 
