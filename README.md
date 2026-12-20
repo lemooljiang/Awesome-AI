@@ -355,6 +355,8 @@
 
 [OmniRoute](https://github.com/diegosouzapw/OmniRoute) 免费开源AI网关
 
+[ai-panel](https://github.com/ai-dashboad/ai-panel) 开源自托管 AI API 网关 / Token 中转站系统，Go + React，MIT 协议，支持 OpenAI 与 Anthropic 兼容及跨协议转换、多上游密钥池与自动故障转移、RPM/TPM 限流与预付用量计费
+
 
 ## MCP
 [Servers](https://github.com/modelcontextprotocol/servers) 官方服务器
