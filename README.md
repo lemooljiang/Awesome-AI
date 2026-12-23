@@ -341,6 +341,8 @@
 ## AI Router
 [OpenRouter](https://openrouter.ai/) 提供多个大模型的API接口
 
+[MixAI](https://imixai.xyz/) 通过统一 API 接入 GPT、Claude、Gemini 等模型，提供公开的模型价格表
+
 [WorldRouter](https://worldclaw.ai/#world-router) 特朗普家族加密项目 WLFI 与 WorldClaw 合作推出，用户可通过单一账户访问300多个 AI 模型
 
 [9Router](https://github.com/decolua/9router) 免费和低价的AI路由
